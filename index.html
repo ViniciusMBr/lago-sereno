@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Lago sereno</title>
+<meta name="claude:search" content="Um jogo calmo de meditação em português: um lago ao entardecer, com flores de lótus fechadas. A pessoa toca nas flores, elas se abrem e soltam lanternas que viram constelações no céu. Tem música ambiente suave, som de água, chuva leve e trovões distantes que ligam e desligam, e uma lua que guia a respiração. Sem pontos, tempo ou derrota. Relaxing zen game, breathing exercise, lotus pond.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#0d4450"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lago sereno"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff3ea;--deep:#0c3b44;--rose:#ffb3a7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0f4a52;color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1{font:400 clamp(40px,8vw,52px)/1.05 Fraunces,Georgia,serif;margin:0 0 10px}
+p{margin:0}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:max(7vh,24px) 24px max(9vh,28px);transition:opacity 1.4s,visibility 1.4s;pointer-events:none}
+#intro p{max-width:23em}
+#intro button{pointer-events:auto}
+.gone{opacity:0;visibility:hidden}
+button{font:700 16px Nunito,system-ui,sans-serif;min-height:46px;padding:0 20px;border:0;border-radius:23px;color:var(--ink);background:#08303acc;cursor:pointer}
+button[aria-pressed=false]{color:#c5d6d4;background:#08303a80;text-decoration:line-through}
+#go{font-size:19px;min-height:58px;padding:0 44px;border-radius:29px;background:var(--rose);color:#40202a}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#breath,#msg{position:fixed;left:0;right:0;text-align:center;pointer-events:none;transition:opacity 1.2s;text-shadow:0 1px 10px #0c3b44}
+#breath{top:50%;font:400 24px/1.2 Fraunces,Georgia,serif}
+#msg{bottom:88px;padding:0 20px}
+#bar{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:10px;justify-content:center;align-items:center;padding:0 12px;transition:opacity 1.4s,visibility 1.4s;pointer-events:none}
+#bar>*{pointer-events:auto}
+#bar label{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:23px;background:#08303acc;font-weight:700;font-size:16px}
+input{width:min(110px,20vw);height:44px;accent-color:var(--rose)}
+@media(min-aspect-ratio:1/1){#intro{padding-top:3.5vh}#intro p{max-width:none}}
+@media(max-height:560px){#intro p{display:none}h1{font-size:32px}}
+@media(max-width:480px){#bar{gap:5px;padding:0 8px}#bar button{padding:0 10px;font-size:15px}#bar label{padding:0 10px}#bar label{display:none}}
+</style></head><body>
+<canvas id="c" tabindex="0" role="img" aria-label="Lago ao entardecer com flores de lótus. Toque nas flores fechadas ou aperte espaço para abrir a próxima."></canvas>
+<p id="breath" aria-hidden="true" style="opacity:0"></p>
+<p id="msg" role="status" style="opacity:0"></p>
+<div id="bar" class="gone">
+<button id="music" aria-pressed="true">Música</button>
+<button id="guide" aria-pressed="true">Respiração</button>
+<button id="rain" aria-pressed="true">Chuva</button>
+<button id="storm" aria-pressed="true">Trovões</button>
+<label><span>Volume</span> <input id="vol" aria-label="Volume" type="range" min="0" max="100" value="65"></label>
+</div>
+<div id="intro"><div><h1>Lago sereno</h1><p>Toque nas flores e veja as lanternas subirem. Sem pontos, sem pressa, sem jeito de perder.</p></div>
+<button id="go">Começar</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),bg=document.createElement('canvas');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
+
+/* ---------- Constelações: 7 pontos numa caixa 0..1 ---------- */
+const SKY=[
+ ['O barquinho',[[0,.7],[1,.7],[.75,1],[.25,1],[.5,0],[.5,.7],[.88,.52]],'05 51 12 23 30 54 46 65'],
+ ['O peixe',[[0,.5],[.3,.12],[.75,.5],[.3,.88],[1,.15],[1,.85],[.22,.42]],'01 12 23 30 24 45 52'],
+ ['A casinha',[[0,.45],[.5,0],[1,.45],[.83,1],[.17,1],[.83,.45],[.17,.45]],'01 12 25 53 34 46 60'],
+ ['O coração',[[.5,1],[0,.38],[.2,.03],[.5,.27],[.8,.03],[1,.38],[.25,.7]],'06 61 12 23 34 45 50'],
+ ['A xícara',[[0,.3],[.7,.3],[.6,1],[.1,1],[1,.4],[.93,.72],[.35,0]],'01 12 23 30 14 45 52'],
+ ['O passarinho',[[0,.5],[.2,.38],[.6,.6],[1,.42],[.42,0],[.66,.28],[.48,.92]],'01 12 23 14 45 52 16 63']];
+
+let W,H,D,hz,unit,flowers=[],lamps=[],stars=[],rings=[],flies=[],old=[];
+let round=0,phase='play',phaseT=0,started=false,guide=true,T=0,breathT=0,breathK=0,bloomed=false,streaks=[],rain=true,storm=true,nextT=9,flash=9,wetK=0,drops=[],dropT=0;
+
+/* ---------- Cenário fixo ---------- */
+function ridge(b,base,amp,seed,col,col2){
+  const p=x=>base-amp*(.55+.3*Math.sin(x*3.1+seed)+.2*Math.sin(x*7.3+seed*2)+.07*Math.sin(x*17+seed*3));
+  const f=b.createLinearGradient(0,base-amp,0,base);f.addColorStop(0,col);f.addColorStop(1,col2);
+  b.fillStyle=f;b.beginPath();b.moveTo(0,base+1);
+  const k=Math.max(W/H,.7);for(let i=0;i<=120;i++)b.lineTo(W*i/120,p(i/120*k*1.3));
+  b.lineTo(W,base+1);b.fill();
+}
+function scene(){
+  bg.width=cv.width;bg.height=cv.height;const b=bg.getContext('2d');b.scale(D,D);
+  let f=b.createLinearGradient(0,0,0,hz);[[0,'#0d4450'],[.45,'#33767a'],[.75,'#c98f86'],[1,'#ffc3a3']].forEach(s=>f.addColorStop(...s));
+  b.fillStyle=f;b.fillRect(0,0,W,hz+1);
+  for(let i=0;i<70;i++){b.globalAlpha=R(.15,.6);b.fillStyle='#fff3ea';b.beginPath();b.arc(R(0,W),R(0,hz*.55),R(.4,1.2),0,TAU);b.fill()}
+  b.globalAlpha=1;
+  bg.sky=true;
+  ridge(b,hz,H*.13,1.2,'#b9888a','#e8ab9b');ridge(b,hz,H*.085,4,'#6f7f86','#b58f8d');ridge(b,hz,H*.045,7.5,'#28616a','#4b7a7e');
+  f=b.createLinearGradient(0,hz,0,H);[[0,'#f0b09c'],[.1,'#b58d8a'],[.36,'#3b7a7e'],[1,'#0b3640']].forEach(s=>f.addColorStop(...s));
+  b.fillStyle=f;b.fillRect(0,hz,W,H-hz);
+  b.fillStyle='#28616a';b.globalAlpha=.35;b.beginPath();b.ellipse(W/2,hz,W*.7,H*.018,0,0,Math.PI);b.fill();b.globalAlpha=1;
+}
+function reeds(){
+  const s=unit*1.1;g.lineCap='round';
+  for(const [x0,dir] of [[0,1],[W,-1]])for(let i=0;i<9;i++){
+    const x=x0+dir*(i*s*.17-s*.12),h=s*(2.5-i*.2+((i*37)%5)*.12),sw=(calm?0:Math.sin(T*.5+i*.6)*s*.06)+dir*s*(.12+i*.05);
+    g.strokeStyle=i%2?'#08303a':'#0e434b';g.lineWidth=s*.05;g.beginPath();g.moveTo(x,H+5);g.quadraticCurveTo(x,H-h*.6,x+sw,H-h);g.stroke();
+    if(i%3==1){g.strokeStyle='#5d3b40';g.lineWidth=s*.13;g.beginPath();g.moveTo(x+sw*.82,H-h*.93);g.lineTo(x+sw,H-h*1.06);g.stroke()}
+  }
+}
+const spot=document.createElement('canvas');spot.width=spot.height=128;
+{const s=spot.getContext('2d'),f=s.createRadialGradient(64,64,0,64,64,64);f.addColorStop(0,'rgba(255,226,190,1)');f.addColorStop(.3,'rgba(255,190,160,.45)');f.addColorStop(1,'rgba(255,170,150,0)');s.fillStyle=f;s.fillRect(0,0,128,128)}
+const glow=(x,y,r,a)=>{g.globalAlpha=clamp(a);g.drawImage(spot,x-r,y-r,r*2,r*2);g.globalAlpha=1};
+
+/* ---------- Flores ---------- */
+function petal(a,l,w,c1,c2){
+  g.save();g.rotate(a);const f=g.createLinearGradient(0,0,0,-l);f.addColorStop(0,c1);f.addColorStop(1,c2);g.fillStyle=f;
+  g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-w,-l*.35,-w*.75,-l*.8,0,-l);g.bezierCurveTo(w*.75,-l*.8,w,-l*.35,0,0);g.fill();g.restore();
+}
+function pos(f){const s=unit*(.62+.6*(f.y));return{x:f.x*W+(calm?0:Math.sin(T*.22+f.p)*s*.12),y:hz+(H-hz-96)*(.21+.74*f.y)+(calm?0:Math.sin(T*.8+f.p)*s*.03),s}}
+function lotus(f){
+  const {x,y,s}=pos(f),o=ease(f.o),v=ease(f.v);if(v<=0)return;
+  g.save();g.translate(x,y);g.globalAlpha=v;g.scale(.6+.4*v,.6+.4*v);
+  g.fillStyle='#08303a';g.globalAlpha=v*.35;g.beginPath();g.ellipse(s*.06,s*.14,s*.98,s*.3,0,0,TAU);g.fill();g.globalAlpha=v;
+  g.fillStyle='#1d6257';g.beginPath();g.ellipse(0,s*.05,s*.92,s*.28,0,.35,TAU-.05);g.lineTo(0,s*.05);g.fill();
+  g.fillStyle='#3d8a70';g.beginPath();g.ellipse(0,s*.02,s*.88,s*.25,0,.35,TAU-.05);g.lineTo(0,s*.02);g.fill();
+  g.strokeStyle='#69a985';g.lineWidth=1;g.globalAlpha=v*.6;for(let i=1;i<8;i++){const a=.35+i*.72;g.beginPath();g.moveTo(0,s*.02);g.lineTo(Math.cos(a)*s*.75,s*.02+Math.sin(a)*s*.2);g.stroke()}
+  g.globalAlpha=v;
+  if(!f.done&&started){const k=.5+.5*Math.sin(T*1.3+f.p);g.globalAlpha=1;glow(0,-s*.35,s*(.8+.15*k),v*(.22+.2*k));g.globalAlpha=v}
+  const L=s*.86,P=(n,spread,l,w,a,b)=>{for(const i of [...Array(n).keys()].sort((p,q)=>Math.abs(q-(n-1)/2)-Math.abs(p-(n-1)/2))){const k=n>1?i/(n-1)*2-1:0;petal(k*spread*(.13+.87*o),L*l*(1-.12*Math.abs(k)*o),L*w,a,b)}};
+  P(7,1.32,1,.25,'#c9607a','#ffc4bd');
+  if(o>.05){g.globalAlpha=1;glow(0,-s*.34,s*.75*o,.75*o*v);g.globalAlpha=v}
+  P(6,1.12,.82,.26,'#dc7389','#ffd9d0');
+  if(o>.4){g.fillStyle='#ffe3a6';g.globalAlpha=v*(o-.4)/.6;g.beginPath();g.ellipse(0,-s*.3,s*.17,s*.1,0,0,TAU);g.fill();g.globalAlpha=v}
+  P(5,1.45,.62+.2*(1-o),.24,'#e88a98','#fff0e8');
+  g.restore();
+}
+function plant(done=[]){
+  const spots=[],tall=H>W;
+  for(let i=0;i<7;i++){let best,bd=-1;for(let k=0;k<60;k++){const c={x:R(.13,.87),y:R(.05,1)};let d=9;
+    for(const q of spots)d=Math.min(d,Math.hypot((c.x-q.x)*(tall?1:1.9),(c.y-q.y)*(tall?1.15:.9)));if(d>bd){bd=d;best=c}}spots.push(best)}
+  spots.sort((a,b)=>a.y-b.y);
+  flowers=spots.map((s,i)=>({...s,p:R(0,TAU),o:done[i]?1:0,v:0,d:i*.25,done:!!done[i],i}));
+  stars=flowers.filter(f=>f.done).map(f=>({i:f.i,a:1}));lamps=[];phase='play';phaseT=0;
+}
+function starAt(i){
+  const p=SKY[round%SKY.length][1][i],tall=W<H*1.05,h=tall?H*.145:H*.23,w=Math.min(h*1.35,W*.6),cx=tall?W/2:W*(round%2?.79:.21);
+  return{x:cx-w/2+p[0]*w,y:H*(tall?.055:.09)+p[1]*h};
+}
+function open(f){
+  if(f.done||phase!='play')return;f.done=true;bloomed=true;const p=pos(f);
+  lamps.push({i:f.i,x:p.x,y:p.y-p.s*.4,t:-1.1,s:p.s*.42,p:f.p});
+  ring(p.x,p.y,p.s*2.4);bell(NOTE[f.i+2],.2);setTimeout(()=>bell(NOTE[f.i+4],.12),420);say('');
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+}
+const ring=(x,y,r)=>{rings.push({x,y,r,t:0});if(rings.length>26)rings.shift()};
+let sayN=0;const say=(t,ms)=>{const n=++sayN;if(t)$('msg').textContent=t;$('msg').style.opacity=t?1:0;if(ms)setTimeout(()=>n==sayN&&say(''),ms)};
+
+/* ---------- Quadro a quadro ---------- */
+function moon(){
+  const x=W/2,y=H*(W<H*1.05?.335:.31),r=Math.min(W,H)*.075,k=guide&&started?breathK:.4+.1*Math.sin(T*.3),q=r*(calm?1:.78+.5*k);
+  glow(x,y,q*3.6,.35+.4*k);
+  g.fillStyle='#fff0df';g.beginPath();g.arc(x,y,q,0,TAU);g.fill();
+  g.save();g.clip();g.fillStyle='#f6cdb9';g.globalAlpha=.55;for(const [a,b,c] of [[-.35,-.2,.24],[.25,.3,.3],[.3,-.42,.14],[-.25,.5,.13]]){g.beginPath();g.arc(x+a*q,y+b*q,c*q,0,TAU);g.fill()}
+  g.restore();
+  g.fillStyle='#fff0df';for(let i=0;i<17;i++){const d=i/17,yy=hz+4+d*d*(H-hz)*.75,w=q*(.5+1.5*d)*(.55+.45*Math.sin(T*(calm?.1:.9)+i*2.3));
+    g.globalAlpha=(.55-.5*d)*(.6+.4*k);g.beginPath();g.ellipse(x+(calm?0:Math.sin(T*.6+i*1.7)*q*.25*d),yy,Math.max(w,2),1+3*d,0,0,TAU);g.fill()}
+  g.globalAlpha=1;
+}
+function lantern(x,y,s,a){
+  glow(x,y,s*3,.6*a);g.globalAlpha=a;const f=g.createLinearGradient(0,y-s,0,y+s);f.addColorStop(0,'#ff9d86');f.addColorStop(1,'#ffe7bd');
+  g.fillStyle=f;g.beginPath();g.moveTo(x-s*.5,y+s*.8);g.bezierCurveTo(x-s*1.05,y-s*.3,x-s*.8,y-s,x,y-s);g.bezierCurveTo(x+s*.8,y-s,x+s*1.05,y-s*.3,x+s*.5,y+s*.8);g.fill();
+  g.fillStyle='#a84d55';g.fillRect(x-s*.5,y+s*.74,s,s*.13);g.globalAlpha=1;
+}
+function step(dt){
+  T+=dt;
+  if(started){breathT=(breathT+dt)%10;breathK=breathT<4?ease(breathT/4):1-ease((breathT-4)/6);
+    if(guide)$('breath').textContent=breathT<4?'Inspire':'Solte o ar'}
+  flash+=dt;if(started&&storm&&(nextT-=dt)<0){nextT=R(28,65);flash=0;setTimeout(thunder,2600)}
+  wetK=clamp(wetK+(rain&&started?dt:-dt)/3);
+  if(!calm&&(dropT-=dt)<0){dropT=.07;if(Math.random()<wetK){const k=Math.random();drops.push({x:R(0,W),y:hz+6+k*(H-hz),r:5+k*16,t:0})}}
+  for(const d of drops)d.t+=dt/1.1;drops=drops.filter(d=>d.t<1);
+  for(const f of flowers){if(f.d>0){f.d-=dt;continue}f.v=clamp(f.v+(phase=='rest'?-dt/2.5:dt/2));if(f.done)f.o=clamp(f.o+dt/2.4)}
+  for(const r of rings)r.t+=dt/3;rings=rings.filter(r=>r.t<1);
+  for(const l of lamps){l.t+=dt/ (l.t<0?1:8);if(l.t>=1){stars.push({i:l.i,a:0});bell(NOTE[l.i+5],.06)}}
+  lamps=lamps.filter(l=>l.t<1);for(const s of stars)s.a=clamp(s.a+dt/1.5);
+  if(phase=='play'&&stars.length==7){phase='show';phaseT=0;say(SKY[round%SKY.length][0]);[0,2,4,7].forEach((n,i)=>setTimeout(()=>bell(NOTE[n+2],.13),i*650))}
+  else if(phase!='play'){phaseT+=dt;
+    if(phase=='show'&&phaseT>9){phase='rest';phaseT=0;say('')}
+    else if(phase=='rest'&&phaseT>3.5){round++;save();plant();say('Novas flores estão chegando',5000)}}
+}
+function draw(){
+  g.setTransform(D,0,0,D,0,0);g.drawImage(bg,0,0,W,H);
+  if(flash<2.4&&!calm){g.save();g.beginPath();g.rect(0,0,W,hz);g.clip();glow(W*(.2+.6*((round*37+Math.floor(T/9)*53)%100)/100),hz*.95,hz*.75,.38*Math.sin(flash/2.4*Math.PI)**2);g.restore()}
+  moon();
+  g.strokeStyle='#fff3ea';for(const s of streaks){g.globalAlpha=.05+.11*(1+Math.sin(T*(calm?.1:.7)+s.p));g.lineWidth=1+s.y*1.4;const y=hz+s.y*(H-hz),w=(12+60*s.y)*s.w;g.beginPath();g.moveTo(s.x*W-w,y);g.quadraticCurveTo(s.x*W,y-2*s.y-1,s.x*W+w,y);g.stroke()}
+  g.globalAlpha=1;
+  const out=phase=='rest'?1-clamp(phaseT/3):1;
+  if(phase!='play'){const e=SKY[round%SKY.length][2].split(' '),k=phase=='show'?phaseT/4*e.length:99;g.strokeStyle='#ffe6cf';g.lineWidth=1.4;
+    e.forEach((s,i)=>{const q=ease(clamp(k-i));if(!q)return;const a=starAt(+s[0]),b=starAt(+s[1]);g.globalAlpha=.65*out;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q);g.stroke()})}
+  for(const s of stars){const p=starAt(s.i),a=s.a*out;glow(p.x,p.y,13+2*Math.sin(T*1.4+s.i),.9*a);g.globalAlpha=a;g.fillStyle='#fff8ee';g.beginPath();g.arc(p.x,p.y,2.6,0,TAU);g.fill();g.globalAlpha=1}
+  for(const r of rings)for(const d of [0,.16]){const t=r.t-d;if(t<=0)continue;g.globalAlpha=(1-r.t)*.5;g.strokeStyle='#ffe9dc';g.lineWidth=1.6;g.beginPath();g.ellipse(r.x,r.y,r.r*Math.sqrt(t),r.r*Math.sqrt(t)*.3,0,0,TAU);g.stroke()}
+  g.lineWidth=1;g.strokeStyle='#ffe9dc';for(const d of drops){g.globalAlpha=(1-d.t)*.45;g.beginPath();g.ellipse(d.x,d.y,d.r*d.t,d.r*d.t*.3,0,0,TAU);g.stroke()}
+  g.globalAlpha=1;for(const f of flowers)lotus(f);
+  for(const l of lamps){const t=clamp(l.t),e=ease(t),p=starAt(l.i),sway=calm?0:Math.sin(T*.9+l.p)*22*Math.sin(t*Math.PI);
+    const y=l.y+(p.y-l.y)*e;if(l.y-y>0||l.t>0)lantern(l.x+(p.x-l.x)*e+sway,y,Math.max(3,l.s*(1-.82*e)),l.t<0?0:clamp(t*12)*(t>.93?(1-t)/.07:1))}
+  for(const f of flies)glow((f.x+(calm?0:.03*Math.sin(T*.21*f.k+f.p)))*W,(f.y+(calm?0:.025*Math.sin(T*.33*f.k+f.p*2)))*H,7,.25+.6*Math.max(0,Math.sin(T*.8*f.k+f.p)));
+  reeds();
+  if(wetK&&!calm){g.strokeStyle='#eafaf6';g.lineWidth=1;g.globalAlpha=.17*wetK;g.beginPath();const n=Math.min(110,W/7);
+    for(let i=0;i<n;i++){const v=.55+(i*13%10)/22,l=14*v+4,x=(i*97.3%W+W)%W,y=(T*430*v+i*211.7)%(H+40)-20;g.moveTo(x,y);g.lineTo(x-l*.1,y+l)}g.stroke();g.globalAlpha=1}
+}
+function size(){
+  W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;hz=H*.47;unit=Math.min(W*.125,H*.095,80);
+  scene();
+}
+let last=0;function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;step(dt);draw();requestAnimationFrame(loop)}
+
+/* ---------- Som, todo gerado aqui: acordes longos, sininhos e água ---------- */
+const hzOf=m=>440*2**((m-69)/12),NOTE=[62,64,66,69,71,74,76,78,81,83,86,88,90];
+const CH=[[38,45,54,57,64],[35,47,54,57,62],[43,50,55,59,66],[45,52,57,59,64]];
+let ac,master,shower,sky,rumble,bus,wet,musicOn=true,tune,ci=0,nextC=0,nextN=0;
+function audio(){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
+  master=ac.createGain();master.gain.value=0;const cp=ac.createDynamicsCompressor();master.connect(cp).connect(ac.destination);
+  const n=ac.sampleRate*4.5,ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=.35*((Math.random()*2-1)-l);d[i]=l*(1-i/n)**3}}
+  const cv2=ac.createConvolver();cv2.buffer=ir;wet=ac.createGain();wet.gain.value=.7;bus=ac.createGain();bus.connect(master);bus.connect(cv2).connect(wet).connect(master);
+  tune=ac.createGain();tune.connect(bus);
+  const m=ac.sampleRate*8,nb=ac.createBuffer(1,m,ac.sampleRate),d=nb.getChannelData(0),x=ac.sampleRate;let l=0;const raw=new Float32Array(m+x);for(let i=0;i<m+x;i++){l=(l+.02*(Math.random()*2-1))/1.02;raw[i]=l*3.5}
+  for(let i=0;i<m;i++)d[i]=i<x?raw[i]*Math.sqrt(i/x)+raw[m+i]*Math.sqrt(1-i/x):raw[i];
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),w=ac.createGain(),lf=ac.createOscillator(),lg=ac.createGain();
+  s.buffer=nb;s.loop=true;f.type='lowpass';f.frequency.value=650;w.gain.value=.13;lf.frequency.value=.09;lg.gain.value=.06;lf.connect(lg).connect(w.gain);s.connect(f).connect(w).connect(master);s.start();lf.start();
+  rumble=nb;sky=ac.createGain();sky.gain.value=storm?1:0;sky.connect(bus);
+  /* chuva: chiado macio contínuo + pingos sorteados num trecho que se repete */
+  shower=ac.createGain();shower.gain.value=0;shower.connect(master);
+  const sr=ac.sampleRate,rn=sr*11,rb=ac.createBuffer(2,rn,sr),pb=ac.createBuffer(2,rn,sr);
+  for(let c=0;c<2;c++){const a=rb.getChannelData(c);for(let i=0;i<rn;i++)a[i]=Math.random()*2-1}
+  for(let k=0;k<330;k++){const at=Math.floor(R(0,rn)),fr=R(700,2600),len=Math.floor(sr*R(.02,.07)),v=R(.02,.16)*Math.random(),pan=R(.15,.85);
+    for(let i=0;i<len;i++){const t=i/sr,q=v*Math.sin(TAU*fr*(t+t*t*5))*(1-i/len)**3*Math.min(1,i/60),j=(at+i)%rn;pb.getChannelData(0)[j]+=q*(1-pan);pb.getChannelData(1)[j]+=q*pan}}
+  const loopOf=(b,v,...fs)=>{const o=ac.createBufferSource(),e=ac.createGain();o.buffer=b;o.loop=true;e.gain.value=v;let n=o;for(const [ty,fq] of fs){const q=ac.createBiquadFilter();q.type=ty;q.frequency.value=fq;q.Q.value=.4;n=n.connect(q)}n.connect(e).connect(shower);o.start()};
+  loopOf(rb,.075,['highpass',350],['lowpass',2600],['lowpass',5200]);loopOf(pb,.9,['lowpass',4000]);shower.gain.setTargetAtTime(rain?1:0,ac.currentTime,1.5);
+  nextC=ac.currentTime+.1;nextN=nextC+4;volume();setInterval(music,400);music();
+}
+/* trovão distante: ruído grave que cresce devagar, rola em ondas e some */
+function thunder(){
+  if(!ac||ac.state!='running'||!storm)return;
+  const t=ac.currentTime+.05,len=R(6,9),o=ac.createBufferSource(),f=ac.createBiquadFilter(),h=ac.createBiquadFilter(),e=ac.createGain(),v=R(.4,.65);
+  o.buffer=rumble;o.loop=true;f.type='lowpass';f.Q.value=.3;f.frequency.setValueAtTime(R(230,320),t);f.frequency.exponentialRampToValueAtTime(80,t+len);h.type='highpass';h.frequency.value=38;
+  e.gain.setValueAtTime(0,t);let at=t+R(.6,1.1);e.gain.linearRampToValueAtTime(v,at);
+  while(at<t+len-2){at+=R(.35,.9);e.gain.linearRampToValueAtTime(v*(1-(at-t)/len)*R(.3,1),at)}
+  e.gain.linearRampToValueAtTime(0,t+len);o.connect(f).connect(h).connect(e).connect(sky);o.start(t,R(0,7));o.stop(t+len+.1);
+}
+function volume(){if(ac)master.gain.setTargetAtTime(($('vol').value/100)**1.6*1.3,ac.currentTime,.5)}
+function music(){
+  if(!ac||ac.state!='running')return;const now=ac.currentTime;
+  if(nextC<now-1)nextC=now+.1;if(nextN<now-1)nextN=now+.5;
+  if(nextC<now+2){const t=nextC;CH[ci++%CH.length].forEach((m,i)=>{for(const det of [-4,4]){
+      const o=ac.createOscillator(),e=ac.createGain(),f=ac.createBiquadFilter();o.type=i<2?'sine':'triangle';o.frequency.value=hzOf(m);o.detune.value=det;f.type='lowpass';f.frequency.value=750;
+      e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(i<2?.05:.026,t+4.5);e.gain.setValueAtTime(i<2?.05:.026,t+9);e.gain.linearRampToValueAtTime(0,t+15);
+      o.connect(f).connect(e).connect(tune);o.start(t);o.stop(t+15.1)}});nextC+=11}
+  if(nextN<now+1){bell(NOTE[Math.floor(R(2,10))],R(.035,.075),nextN,tune);nextN+=[1.4,2.1,2.8,4.2][Math.floor(R(0,4))]}
+}
+function bell(m,v,t,to){
+  if(!ac||ac.state!='running')return;t=t||ac.currentTime;
+  for(const [k,a,d] of [[1,1,3.6],[2,.22,2],[3.01,.06,1]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=hzOf(m)*k;
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*a,t+.025);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e).connect(to||bus);o.start(t);o.stop(t+d+.05)}
+}
+
+/* ---------- Controles ---------- */
+const save=()=>{try{localStorage.setItem('lago',JSON.stringify({round,rain,storm,vol:$('vol').value}))}catch(e){}};
+$('go').onclick=()=>{
+  if(started)return;started=true;try{audio();ac&&ac.resume().catch(()=>{})}catch(e){}
+  $('intro').classList.add('gone');$('bar').classList.remove('gone');$('breath').style.opacity=guide?1:0;cv.focus({preventScroll:true});
+  setTimeout(()=>{if(!bloomed)say('Toque nas flores fechadas')},1800);
+};
+$('music').onclick=()=>{musicOn=!musicOn;$('music').setAttribute('aria-pressed',musicOn);if(ac){ac.resume().catch(()=>{});tune.gain.setTargetAtTime(musicOn?1:0,ac.currentTime,.6)}};
+$('guide').onclick=()=>{guide=!guide;breathT=0;$('guide').setAttribute('aria-pressed',guide);$('breath').style.opacity=guide?1:0};
+$('rain').onclick=()=>{rain=!rain;$('rain').setAttribute('aria-pressed',rain);if(ac){ac.resume().catch(()=>{});shower.gain.setTargetAtTime(rain?1:0,ac.currentTime,.8)}save()};
+$('storm').onclick=()=>{storm=!storm;nextT=5;$('storm').setAttribute('aria-pressed',storm);if(ac){ac.resume().catch(()=>{});sky.gain.setTargetAtTime(storm?1:0,ac.currentTime,.6)}save()};
+$('vol').oninput=()=>{volume();save()};
+let drag=null;
+cv.addEventListener('pointerdown',e=>{
+  if(!started)return;if(ac&&ac.state!='running')ac.resume().catch(()=>{});
+  const x=e.clientX,y=e.clientY;let hit,b=1;
+  for(const f of flowers){if(f.done||f.v<.3)continue;const p=pos(f),d=Math.hypot(x-p.x,(y-p.y+p.s*.35))/Math.max(p.s,34);if(d<b){b=d;hit=f}}
+  if(hit)open(hit);else if(y>hz){ring(x,y,unit*2);bell(NOTE[Math.floor(clamp(x/W,0,.99)*8)+1],.07)}
+  drag={x,y};
+});
+addEventListener('pointermove',e=>{if(drag&&e.clientY>hz&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>42){drag={x:e.clientX,y:e.clientY};ring(drag.x,drag.y,unit*1.2)}});
+for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>drag=null);
+cv.addEventListener('keydown',e=>{if(started&&(e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();const f=flowers.find(f=>!f.done&&f.v>.3);if(f)open(f)}});
+addEventListener('resize',size);
+
+const hot=window.claude?.hot;hot?.snapshot(()=>({round,done:phase=='play'?flowers.map(f=>f.done):[],guide}));
+function boot(d={}){
+  let s={};try{s=JSON.parse(localStorage.getItem('lago'))||{}}catch(e){}
+  round=(d.round??s.round)|0;if(s.vol!=null)$('vol').value=s.vol;if(s.rain===false){rain=false;$('rain').setAttribute('aria-pressed',false)}if(s.storm===false){storm=false;$('storm').setAttribute('aria-pressed',false)}if(d.guide===false)$('guide').click();
+  $('breath').style.opacity=0;
+  streaks=Array.from({length:46},()=>({x:R(0,1),y:R(.03,1),w:R(.4,1.2),p:R(0,TAU)}));flies=Array.from({length:12},()=>({x:R(.05,.95),y:R(.45,.85),p:R(0,TAU),k:R(.6,1.3)}));
+  size();plant(d.done);requestAnimationFrame(t=>{last=t;loop(t)});
+}
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
