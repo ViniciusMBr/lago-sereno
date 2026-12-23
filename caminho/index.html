@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Caminho sereno</title>
 <meta name="claude:search" content="Um jogo calmo de caminhada em português. Um viajante de chapéu de palha passeia por seis paisagens ilustradas, do bosque da manhã à praia ao amanhecer, com música própria em cada uma. A pessoa anda, pula, junta luzinhas, acorda a paisagem tocando em árvores, sinos e flores, e faz amizade com um cachorro caramelo. Sem inimigos nem tempo. Cozy side-scrolling walking game, relaxing zen stroll.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="theme-color" content="#17363f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Caminho sereno">
@@ -31,18 +31,18 @@ button[aria-pressed=true]{background:#fff3da;color:#17363f}
 #msg span{display:inline-block;background:var(--pill);border-radius:20px;padding:8px 18px 6px}
 #breath{position:fixed;top:46%;left:0;right:0;text-align:center;font-size:30px;font-weight:700;text-shadow:0 1px 12px #17363f,0 0 3px #17363f;pointer-events:none}
 #bar{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;justify-content:space-between;pointer-events:none}
-#bar>div{display:flex;gap:8px;flex-wrap:wrap}#bar button{pointer-events:auto}
+#bar>div{display:flex;gap:8px}#opts{align-self:center}#walk button{width:78px;height:78px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--coral);color:#3d1a14}#walk button.on,#jump:active{background:#ffc2a8}#bar button{pointer-events:auto}
 #jump{flex:none;width:78px;height:78px;border-radius:50%;padding:3px 0 0;font-size:18px;background:var(--coral);color:#3d1a14}
-@media(max-width:430px){#bar button:not(#jump){padding:3px 12px 0;font-size:15px}#bar,#bar>div{gap:6px}#jump{width:72px;height:72px}}
-@media(max-height:480px){#intro p{display:none}#intro{padding-block:10px}#msg{top:14px;padding-left:200px}#jump{width:64px;height:64px}}
+@media(max-width:700px){#bar{flex-wrap:wrap;row-gap:12px}#opts{order:-1;flex:1 0 100%;justify-content:center}#opts button{padding:3px 13px 0;font-size:15px}}
+@media(max-height:480px){#intro p{display:none}#intro{padding-block:10px}#msg{top:14px;padding-left:200px}#jump,#walk button{width:66px;height:66px}}
 </style></head><body>
 <canvas id="c" tabindex="0" role="img" aria-label="Um viajante caminhando por uma paisagem tranquila. Setas para andar, espaço para pular, Enter para interagir com o que estiver perto."></canvas>
 <div id="place" class="fade gone"><b id="name"></b><div id="dots"></div></div>
 <p id="msg" class="fade gone" role="status"><span id="txt"></span></p>
 <p id="breath" class="fade gone" aria-hidden="true"></p>
-<div id="bar" class="fade gone"><div>
+<div id="bar" class="fade gone"><button id="jump">Pular</button><div id="opts">
 <button id="auto" aria-pressed="false">Andar sozinho</button><button id="music" aria-pressed="true">Música</button><button id="rain" aria-pressed="false">Chuva</button>
-</div><button id="jump">Pular</button></div>
+</div><div id="walk"><button id="wl" aria-label="Andar para a esquerda"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button id="wr" aria-label="Andar para a direita"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div></div>
 <div id="intro" class="fade"><div><h1>Caminho sereno</h1><p>Passeie sem pressa, junte luzinhas e toque no que encontrar pela estrada.</p></div><button id="go">Começar</button></div>
 <script>
 {
@@ -380,7 +380,8 @@ function thunder(){if(!live()||!raining)return;const t=ac.currentTime+.05,len=R(
 const wake=()=>{if(ac&&ac.state!='running')ac.resume().catch(()=>{})};
 const state=()=>({x:Math.round(P.x),dog:dog.on,got:chunk(Math.floor(P.x/L)).lights.map(l=>l.got)});
 function save(){try{localStorage.setItem('caminho',JSON.stringify(state()))}catch(e){}}
-$('go').onclick=()=>{if(started)return;started=true;try{audio();wake()}catch(e){}$('intro').classList.add('gone');$('place').classList.remove('gone');$('bar').classList.remove('gone');cv.focus({preventScroll:true});setTimeout(()=>say(matchMedia('(pointer:coarse)').matches?'Segure o dedo na tela para andar':'Segure o mouse ou use as setas para andar',5500),900)};
+$('go').onclick=()=>{if(started)return;started=true;try{audio();wake()}catch(e){}$('intro').classList.add('gone');$('place').classList.remove('gone');$('bar').classList.remove('gone');cv.focus({preventScroll:true});setTimeout(()=>say(matchMedia('(pointer:coarse)').matches?'Segure a seta para andar':'Segure o mouse ou use as setas para andar',5500),900)};
+for(const [id,k] of [['wl','l'],['wr','r']]){const b=$(id),off=()=>{keys[k]=0;b.classList.remove('on')};b.onpointerdown=e=>{e.preventDefault();wake();try{b.setPointerCapture(e.pointerId)}catch(_){}keys[k]=1;b.classList.add('on')};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;b.oncontextmenu=e=>e.preventDefault()}
 $('jump').onpointerdown=e=>{e.preventDefault();wake();hop()};$('jump').onclick=e=>{if(!e.detail)hop()};
 $('auto').onclick=()=>setAuto(!auto);
 $('music').onclick=()=>{musicOn=!musicOn;$('music').setAttribute('aria-pressed',musicOn);wake();if(ac)tune.gain.setTargetAtTime(musicOn?1:0,ac.currentTime,.4)};
@@ -410,6 +411,17 @@ function boot(d={}){
 }
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
-</script><button id="instalar" hidden style="position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:9;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:#fffdf2;color:#173f3a;font:700 16px system-ui,sans-serif;cursor:pointer">Instalar no celular</button>
-<script>{const b=document.getElementById('instalar');let e;addEventListener('beforeinstallprompt',v=>{v.preventDefault();e=v;b.hidden=document.getElementById('intro').classList.contains('gone')});b.onclick=async()=>{b.hidden=true;if(e){e.prompt();e=null}};document.getElementById('go').addEventListener('click',()=>b.hidden=true);addEventListener('appinstalled',()=>b.hidden=true)}
+</script><style>#instalar,#ajuda button,#ajuda a{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#fffdf2;color:#173f3a;font:700 16px system-ui,sans-serif;cursor:pointer}#instalar{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:9}#ajuda{position:fixed;inset:0;z-index:10;background:#0d2a26fa;color:#fffdf2;display:grid;place-items:center;padding:20px;overflow:auto;font:500 17px/1.5 system-ui,sans-serif;user-select:text}#ajuda[hidden],#instalar[hidden],#ajuda [hidden]{display:none}#ajuda div{max-width:25em}#ajuda h2{margin:0 0 8px;font-size:23px;line-height:1.2}#ajuda ol{margin:0 0 18px;padding-left:1.3em}#ajuda a{display:inline-grid;place-items:center;text-decoration:none;background:#ffd35c;margin:0 8px 10px 0}</style>
+<button id="instalar">Instalar no celular</button>
+<div id="ajuda" role="dialog" aria-modal="true" aria-labelledby="ajt" hidden><div><h2 id="ajt"></h2><ol id="ajl"></ol><a id="ajc" hidden>Abrir no Chrome</a><button id="ajx">Fechar</button></div></div>
+<script>{const $=i=>document.getElementById(i),b=$('instalar'),U=location.host+location.pathname;let e,app=/[?&]app/.test(location.search);
+const janela=matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches,and=/Android/.test(navigator.userAgent);
+if(app&&janela)b.hidden=true;
+addEventListener('beforeinstallprompt',v=>{v.preventDefault();e=v});
+const passos=(t,l)=>{$('ajt').textContent=t;$('ajl').replaceChildren(...l.map(x=>{const i=document.createElement('li');i.textContent=x;return i}));$('ajc').hidden=!and;$('ajc').href='intent://'+U+'#Intent;scheme=https;package=com.android.chrome;end';$('ajuda').hidden=false;$('ajx').focus()};
+b.onclick=async()=>{if(e){const p=e;e=null;p.prompt();return}
+ if(janela)passos('Você está dentro do app antigo',['Saia do jogo e, na tela inicial do celular, segure o ícone antigo e toque em Desinstalar.','Volte aqui pelo Chrome e toque de novo em Instalar no celular.']);
+ else passos('Instalar pelo Chrome',['Se já estiver no Chrome, toque nos três pontinhos, no canto de cima. Se não estiver, use o botão abaixo.','Escolha Adicionar à tela inicial ou Instalar app.','Confirme em Instalar.'])};
+$('ajx').onclick=()=>$('ajuda').hidden=true;addEventListener('keydown',v=>{if(v.key=='Escape')$('ajuda').hidden=true});
+$('go').addEventListener('click',()=>b.hidden=true);addEventListener('appinstalled',()=>b.hidden=true)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

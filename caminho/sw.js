@@ -1,4 +1,4 @@
-const A='caminho',C='app-'+A+'-1';
+const A='caminho',C='app-'+A+'-2';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'])).then(()=>skipWaiting())));
 // só mexe no que é deste jogo: os outros guardam as cópias deles no mesmo lugar
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('app-'+A+'-')&&n!=C).map(n=>caches.delete(n)))).then(()=>clients.claim())));

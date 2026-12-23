@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Lago sereno</title>
 <meta name="claude:search" content="Um jogo calmo de meditação em português: um lago ao entardecer, com flores de lótus fechadas. A pessoa toca nas flores, elas se abrem e soltam lanternas que viram constelações no céu. Tem música ambiente suave, som de água, chuva leve e trovões distantes que ligam e desligam, e uma lua que guia a respiração. Sem pontos, tempo ou derrota. Relaxing zen game, breathing exercise, lotus pond.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="theme-color" content="#0d4450"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lago sereno">
@@ -284,6 +284,17 @@ function boot(d={}){
 }
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
-</script><button id="instalar" hidden style="position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:9;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:#fffdf2;color:#173f3a;font:700 16px system-ui,sans-serif;cursor:pointer">Instalar no celular</button>
-<script>{const b=document.getElementById('instalar');let e;addEventListener('beforeinstallprompt',v=>{v.preventDefault();e=v;b.hidden=document.getElementById('intro').classList.contains('gone')});b.onclick=async()=>{b.hidden=true;if(e){e.prompt();e=null}};document.getElementById('go').addEventListener('click',()=>b.hidden=true);addEventListener('appinstalled',()=>b.hidden=true)}
+</script><style>#instalar,#ajuda button,#ajuda a{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#fffdf2;color:#173f3a;font:700 16px system-ui,sans-serif;cursor:pointer}#instalar{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:9}#ajuda{position:fixed;inset:0;z-index:10;background:#0d2a26fa;color:#fffdf2;display:grid;place-items:center;padding:20px;overflow:auto;font:500 17px/1.5 system-ui,sans-serif;user-select:text}#ajuda[hidden],#instalar[hidden],#ajuda [hidden]{display:none}#ajuda div{max-width:25em}#ajuda h2{margin:0 0 8px;font-size:23px;line-height:1.2}#ajuda ol{margin:0 0 18px;padding-left:1.3em}#ajuda a{display:inline-grid;place-items:center;text-decoration:none;background:#ffd35c;margin:0 8px 10px 0}</style>
+<button id="instalar">Instalar no celular</button>
+<div id="ajuda" role="dialog" aria-modal="true" aria-labelledby="ajt" hidden><div><h2 id="ajt"></h2><ol id="ajl"></ol><a id="ajc" hidden>Abrir no Chrome</a><button id="ajx">Fechar</button></div></div>
+<script>{const $=i=>document.getElementById(i),b=$('instalar'),U=location.host+location.pathname;let e,app=/[?&]app/.test(location.search);
+const janela=matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches,and=/Android/.test(navigator.userAgent);
+if(app&&janela)b.hidden=true;
+addEventListener('beforeinstallprompt',v=>{v.preventDefault();e=v});
+const passos=(t,l)=>{$('ajt').textContent=t;$('ajl').replaceChildren(...l.map(x=>{const i=document.createElement('li');i.textContent=x;return i}));$('ajc').hidden=!and;$('ajc').href='intent://'+U+'#Intent;scheme=https;package=com.android.chrome;end';$('ajuda').hidden=false;$('ajx').focus()};
+b.onclick=async()=>{if(e){const p=e;e=null;p.prompt();return}
+ if(janela)passos('Você está dentro do app antigo',['Saia do jogo e, na tela inicial do celular, segure o ícone antigo e toque em Desinstalar.','Volte aqui pelo Chrome e toque de novo em Instalar no celular.']);
+ else passos('Instalar pelo Chrome',['Se já estiver no Chrome, toque nos três pontinhos, no canto de cima. Se não estiver, use o botão abaixo.','Escolha Adicionar à tela inicial ou Instalar app.','Confirme em Instalar.'])};
+$('ajx').onclick=()=>$('ajuda').hidden=true;addEventListener('keydown',v=>{if(v.key=='Escape')$('ajuda').hidden=true});
+$('go').addEventListener('click',()=>b.hidden=true);addEventListener('appinstalled',()=>b.hidden=true)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

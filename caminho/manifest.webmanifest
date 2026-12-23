@@ -1,9 +1,10 @@
 {
+ "id": "/lago-sereno/caminho/",
  "name": "Caminho sereno",
  "short_name": "Caminho sereno",
  "description": "Uma caminhada com o cachorro caramelo",
  "lang": "pt-BR",
- "start_url": "./",
+ "start_url": "./?app",
  "scope": "./",
  "display": "standalone",
  "background_color": "#a9dccb",

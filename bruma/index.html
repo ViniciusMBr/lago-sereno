@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Bruma</title>
 <meta name="claude:search" content="Um jogo sereno de plataforma e atmosfera em português. Uma criança de capa vermelha atravessa uma floresta densa, clara e cheia de luz, um riacho, o vale de um gigante gentil e um lago ao luar, juntando vaga-lumes e resolvendo pequenos desafios. Ninguém morre. Peaceful, cozy, luminous side-scrolling puzzle platformer with deep layered scenery.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="theme-color" content="#2a6a5a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bruma">
@@ -17,8 +17,8 @@ p,h1{margin:0}
 #intro,#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;background:radial-gradient(closest-side,#1d5a52d9,#1d5a5200)}
 h1{font-size:clamp(60px,14vw,96px);line-height:.95;font-weight:500}
 button{font:600 21px/1 Cormorant,Georgia,serif;color:#10201c;background:#f4f6ee;border:0;border-radius:30px;min-height:56px;padding:0 38px 3px;cursor:pointer;touch-action:manipulation}
-#top{position:fixed;top:12px;right:12px;display:flex;gap:8px}
-#top button{min-height:44px;padding:0 16px 2px;font-size:18px;color:#f4f6ee;background:#1d5a52cc}
+#top{position:fixed;top:12px;right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
+#top button{opacity:.75;min-height:44px;padding:0 16px 2px;font-size:18px;color:#f4f6ee;background:#1d5a52cc}
 #top button[aria-pressed=false]{text-decoration:line-through;color:#c3cbc4}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 #say{position:fixed;left:0;right:0;top:16%;text-align:center;padding:0 24px;font-size:26px;text-shadow:0 1px 14px #17473f,0 0 5px #17473f;pointer-events:none}
@@ -57,7 +57,7 @@ const PAL=[
 PAL.forEach(p=>{for(const k of ['top','hor','dk','li','lf','fl'])p[1][k]=hex(p[1][k])});
 function band(list,x,f){let i=0;while(i<list.length-2&&x>list[i+1][0])i++;const a=list[i],b=list[i+1];return f(a[1],b[1],ease(clamp((x-a[0])/(b[0]-a[0]))))}
 const palette=x=>band(PAL,x,(a,b,t)=>({top:mix3(a.top,b.top,t),hor:mix3(a.hor,b.hor,t),dk:mix3(a.dk,b.dk,t),li:mix3(a.li,b.li,t),lf:mix3(a.lf,b.lf,t),fl:mix3(a.fl,b.fl,t),lp:[lerp(a.lp[0],b.lp[0],t),lerp(a.lp[1],b.lp[1],t)],ray:lerp(a.ray,b.ray,t),nt:lerp(a.nt,b.nt,t)}));
-const ZOOM=[[0,1.2],[1200,1.12],[4150,1.1],[4650,.62],[5450,.62],[5900,.84],[7200,.86],[7900,.74],[8400,.6]];
+const ZOOM=[[0,1.2],[1200,1.12],[3900,1.1],[4330,.6],[5450,.62],[5900,.84],[7200,.86],[7900,.74],[8400,.6]];
 
 /* ============ FASE: chão (y negativo = para cima), água e objetos ============ */
 const DEEP=420,GR=[[-900,-60],[-200,-30],[60,0],[420,-12],[760,8],[1010,0],[1300,0],[1300,-34],[1700,-34],[1700,-124],[1960,-128],[2250,-30],[2480,-30],[2480,DEEP],[2760,DEEP],[2760,-30],[2960,-22],[3200,-30],[3200,-190],[3310,-186],[3440,-60],[3440,DEEP],[3800,DEEP],[3800,-60],[4020,-46],[4220,-20],[5150,-20],[5150,-330],[5390,-334],[5560,-190],[5690,-60],[5800,-40],[5800,DEEP],[7200,DEEP],[7200,-40],[7420,-56],[7420,-94],[7560,-98],[7560,-140],[7700,-144],[7860,-190],[8060,-262],[8300,-300],[8460,-312],[9300,-300]];
@@ -68,7 +68,7 @@ const box={x:1480,hw:21,h:38,min:1330,max:1678};
 const rocks=[{x:705,hw:30,h:24},{x:3000,hw:24,h:20},{x:7330,hw:26,h:26}];
 const ropes=[{x:2620,y:-262,l:200,A:.62,w:1.7,th:0,om:0},{x:4470,y:-300,l:206,A:.05,w:1.1,th:0,om:0,bell:1},{x:905,y:-250,l:176,A:.16,w:1.3,th:0,om:0}];
 const mushX=3130;
-const plats=[...[3505,3620,3735].map((x,i)=>({k:'log',x,hw:36,y:-52,y0:-52,p:i})),{k:'boat',x:5862,hw:46,y:-32,y0:-32},{k:'hand',x:4990,hw:62,y:-42},{k:'mush',x:mushX,hw:30,y:gy(mushX)-30}];
+const plats=[...[3505,3620,3735].map((x,i)=>({k:'log',x,hw:36,y:-52,y0:-52,p:i})),{k:'boat',x:5862,hw:46,y:-32,y0:-32},{k:'hand',x:4990,hw:62,y:-26},{k:'mush',x:mushX,hw:30,y:gy(mushX)-30}];
 const boat=plats[3],hand=plats[4],mush=plats[5];
 const FLIES=[[330,-70],[905,-114],[1560,-150],[1840,-190],[2620,-100],[3130,-215],[3620,-120],[4470,-122],[5270,-400],[6500,-92],[7490,-170],[7960,-300]].map(([x,y],i)=>({x,y,i,on:false,hx:x,hy:y}));
 
@@ -225,7 +225,7 @@ function jump(){if(!started||back||done)return;P.idle=0;if(P.rope){const r=P.rop
 function step(dt){
   T+=dt;P.bl+=dt;P.rc-=dt;P.land=Math.max(0,P.land-dt*5);want-=dt;
   lead=started&&!back&&!done?clamp((keys.r?1:0)-(keys.l?1:0)+steer,-1,1):0;
-  for(const r of ropes){const h=P.rope==r;r.A2=(r.A2??r.A)+((h&&r.bell?.16:r.A)-(r.A2??r.A))*dt;const q=r.A2*Math.sin(T*r.w);r.om=r.A2*r.w*Math.cos(T*r.w);r.th=q}
+  for(const r of ropes){const h=P.rope==r;if(r.bell){r.l+=((h?232:206)-r.l)*Math.min(1,dt*7);if(!h)r.hold=0}r.A2=(r.A2??r.A)+((h&&r.bell?.16:r.A)-(r.A2??r.A))*dt;const q=r.A2*Math.sin(T*r.w);r.om=r.A2*r.w*Math.cos(T*r.w);r.th=q}
   for(const p of plats)if(p.k=='log'){const on=P.ride==p;p.s=(p.s||0)+((on?7:0)-(p.s||0))*dt*4;p.y=p.y0+(calm?0:Math.sin(T*1.2+p.p*2)*2)+p.s}
   // barco: leva a criança e volta para buscá-la
   {const on=P.ride==boat,far=P.x>6500,tg=on?(boat.home?5862:7138):P.x>7180?7138:P.x<5800?5862:boat.x;const o=boat.x,sp=on?88:200;if(on&&boat.wait>0)boat.wait-=dt;else boat.v=(boat.v||0)+((Math.abs(tg-boat.x)>3?Math.sign(tg-boat.x)*sp:0)-(boat.v||0))*dt*1.3;if(!on){boat.wait=.7;boat.home=P.x>7000}
@@ -233,10 +233,11 @@ function step(dt){
   fish.x+=(boat.x-70+Math.sin(T*.23)*130-fish.x)*dt*.5;
   // guardião: acorda com o sino e oferece a mão
   if(awake)awake=Math.min(1,awake+dt*.4);
-  {const on=P.ride==hand,o=[hand.x,hand.y];hand.on=on?(hand.on||0)+dt:0;if(awake>=1&&P.x>=5150&&!on)handUp=Math.max(0,handUp-dt*.1);else handUp=clamp(handUp+(on&&hand.on>.8&&awake>=1?dt/7:!on?-dt/5:0));const e=ease(handUp);hand.x=4990+Math.sin(e*Math.PI)*-34+e*100;hand.y=-42-e*290+(calm?0:Math.sin(T*.8)*1.2*(handUp>0&&handUp<1?1:0));if(on){P.x+=hand.x-o[0];P.y=hand.y}}
+  {const on=P.ride==hand,o=[hand.x,hand.y];hand.on=on?(hand.on||0)+dt:0;if(awake>=1&&P.x>=5150&&!on)handUp=Math.max(0,handUp-dt*.1);else handUp=clamp(handUp+(on&&hand.on>.3&&awake>=1?dt/7:!on?-dt/5:0));const e=ease(handUp);hand.x=4990+Math.sin(e*Math.PI)*-34+e*100;hand.y=-26-e*306+(calm?0:Math.sin(T*.8)*1.2*(handUp>0&&handUp<1?1:0));if(on){P.x+=hand.x-o[0];P.y=hand.y;if(handUp>.01&&handUp<.97)P.x=clamp(P.x,hand.x-46,hand.x+46)}
+   if(on&&handUp>.02&&!told.up){told.up=1;say('Segure firme, ele vai te levar para cima')}}
   if(back){back.t+=dt;veil=back.t<.7?back.t/.7:1-(back.t-.9)/.8;if(back.t>.8&&!back.m){back.m=1;P.x=safe.x;P.y=safe.y;P.vx=P.vy=0;P.gr=true;P.ride=null;cx=P.x;cy=P.y}if(back.t>1.7){back=null;veil=0}}
   else if(P.climb){const c=P.climb;c.t+=dt/.42;const t=ease(clamp(c.t));P.y=lerp(c.y0,c.y1,ease(clamp(c.t*1.5)));P.x=lerp(c.x0,c.x1,clamp((t-.35)/.65));if(c.t>=1){P.climb=null;P.gr=true;P.vx=P.vy=0}}
-  else if(P.rope){const r=P.rope,l=r.l*P.rs;P.x=r.x+Math.sin(r.th)*l;P.y=r.y+Math.cos(r.th)*l+38;P.gr=false;if(lead)P.dir=Math.sign(lead);if(want>0){want=0;jump()}}
+  else if(P.rope){const r=P.rope,l=r.l*P.rs;P.x=r.x+Math.sin(r.th)*l;P.y=r.y+Math.cos(r.th)*l+38;P.gr=false;if(r.bell){r.hold=(r.hold||0)+dt;if(r.hold>1.5){r.hold=0;P.vx=60;jump()}}if(!P.rope)return;if(lead)P.dir=Math.sign(lead);if(want>0){want=0;jump()}}
   else{
     P.vx+=(lead*(P.push?58:128)-P.vx)*Math.min(1,dt*(P.gr?9:3.4));if(Math.abs(P.vx)<1.5&&!lead)P.vx=0;if(lead)P.dir=Math.sign(lead);
     if(want>0&&P.gr){want=0;P.vy=-312;P.gr=false;P.ride=null;puff(.045)}
@@ -266,6 +267,7 @@ function step(dt){
   cx+=(P.x+P.dir*26+(P.ride==boat?30:0)-cx)*Math.min(1,dt*2);const ry=P.gr||P.rope||P.climb?(P.rope?softY(P.x):P.y):Math.min(softY(P.x),Math.max(cy,P.y));cy+=(ry-cy)*Math.min(1,dt*(P.y>cy+60?3:1.7));
   base=H*(H>W?.68:.72);pal=palette(P.x);if(fin){const e=ease(fin);pal.li=mix3(pal.li,[1,.97,.86],e);pal.lp=[pal.lp[0],pal.lp[1]-.12*e]}
   regions();
+  if(awake>=1&&P.x>4200&&P.x<4920&&!P.ride){nag+=dt;if(nag>14){nag=0;say('A mão do guardião está logo ali, à direita',5000)}}else nag=0;
 }
 
 /* ============ QUADRO ============ */
@@ -281,7 +283,7 @@ function draw(){
     const x=4760,y=-14,b=1+(calm?0:Math.sin(T*.7)*.008),c=mix3(dk,pal.hor,.16);if(Math.abs(x-cx)<W/Z/2+700){const s=.78;
       const sx=x+185,sy=-250,hx=hand.x-34,hy=hand.y+22,d=Math.hypot(hx-sx,hy-sy),l=Math.max(178,d/2+4),m=Math.acos(clamp(d/2/l)),a=Math.atan2(hy-sy,hx-sx)-m,ex=sx+Math.cos(a)*l,ey=sy+Math.sin(a)*l;
       const seg=(x1,y1,x2,y2,w)=>{const L=Math.hypot(x2-x1,y2-y1);put('arm',X(x1),Y(y1),L/196*Z,w*Z,Math.atan2(y2-y1,x2-x1),mix3(dk,pal.hor,.08))};
-      put('giant',X(x),Y(y),s*Z,s*Z*b,0,c);seg(sx,sy,ex,ey,1.05);seg(ex,ey,hx,hy,.8);put('dot',X(ex),Y(ey),2.2*Z,2.2*Z,0,mix3(dk,pal.hor,.08));put('dot',X(sx),Y(sy),2.6*Z,2.6*Z,0,mix3(dk,pal.hor,.1));put('hand',X(hand.x),Y(hand.y),.72*Z,.72*Z,0,dk);
+      put('giant',X(x),Y(y),s*Z,s*Z*b,0,c);seg(sx,sy,ex,ey,1.05);seg(ex,ey,hx,hy,.8);put('dot',X(ex),Y(ey),2.2*Z,2.2*Z,0,mix3(dk,pal.hor,.08));put('dot',X(sx),Y(sy),2.6*Z,2.6*Z,0,mix3(dk,pal.hor,.1));if(awake>=1&&handUp<.02)glow(X(hand.x),Y(hand.y-14),(120+18*Math.sin(T*2.4))*Z,[1,.9,.55],.6);put('hand',X(hand.x),Y(hand.y),.72*Z,.72*Z,0,dk);
       const e=ease(awake)*((T%6.3)>6.1?.15:1),gx=clamp((P.x-x)/400,-1,1)*7;for(const q of [-21,21])for(const [r,o] of [[30,.42],[10,1]])put('glow',X(x+15+q+gx),Y(y-368*b),r*Z/64,r*Z/64*Math.max(.12,e),0,[1,.93,.66],o*(.25+.75*e),0)}}
   if(cx>7300){put('great',X(8460),Y(-304),.8*Z,.8*Z,0,mix3(dk,pal.hor,.05));const e=fin;if(e)for(let i=0;i<BLOOM.length;i++){const b=BLOOM[i],a=clamp(e*3-b[2]*1.6);if(a)glow(X(8460+b[0]*.8),Y(-304+b[1]*.8),(9+b[2]*13)*Z*(1+.15*Math.sin(T*1.7+i)),[1,.86,.5],a*.85)}}
   deco(1);
@@ -324,11 +326,11 @@ function seq(){if(!live())return;const t=ac.currentTime,z=zone(P.x);wnd.gain.set
   if(t>nN){nN=t+R(2.5,7);if(z<2&&Math.random()<.7){const f=R(1900,2700);for(let i=0;i<3;i++){const o=tone(f*R(.95,1.1),t+i*.15,.012,.14);o.frequency.exponentialRampToValueAtTime(f*1.3,t+i*.15+.08)}}else if(z==3)for(let i=0;i<5;i++)tone(4200,t+i*.055,.005,.045);else if(z==2){const o=tone(420,t,.02,1.1,.1);o.frequency.exponentialRampToValueAtTime(330,t+.9)}}}
 function hiss(v,d,f,to=out){if(!live())return;const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=white;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q).connect(g).connect(to);s.start(t,Math.random()*5);s.stop(t+d+.02)}
 const foot=k=>{hiss(.1*k,.09,P.ride?480:900+R(-200,200));if(P.ride&&live())tone(110,ac.currentTime,.05*k,.12)},puff=v=>hiss(v,.18,700),rub=()=>hiss(.09,.22,240),splash=()=>{hiss(.13,.6,900,rev);note(57,.09)};
-function ring(){const r=ropes[1];r.rg=1;for(const [f,v,d] of [[1,.13,7],[2.01,.07,5],[2.76,.05,4],[5.4,.02,2]])live()&&tone(F(50)*f,ac.currentTime,v,d,.005);if(!awake){awake=.001;setTimeout(()=>{if(live())for(const m of [26,33])tone(F(m)*2,ac.currentTime,.12,5,1.2,'triangle');say('O guardião acordou. Ele oferece a mão')},1900);save()}}
+function ring(){const r=ropes[1];r.rg=1;r.hold=0;for(const [f,v,d] of [[1,.13,7],[2.01,.07,5],[2.76,.05,4],[5.4,.02,2]])live()&&tone(F(50)*f,ac.currentTime,v,d,.005);if(!awake){awake=.001;setTimeout(()=>{if(live())for(const m of [26,33])tone(F(m)*2,ac.currentTime,.12,5,1.2,'triangle');say('O guardião acordou! Siga para a direita e suba na mão dele',8000)},1300);save()}}
 
 /* ============ TEXTO, CONTROLES E MEMÓRIA ============ */
-let sN=0;function say(t,ms=5000){const n=++sN;$('say').textContent=t;$('say').classList.remove('gone');setTimeout(()=>n==sN&&$('say').classList.add('gone'),ms)}
-const TIPS=[[1380,'Empurre a caixa para alcançar o alto'],[2400,'Pule no cipó. Pule de novo para soltar'],[3040,'Cogumelos gostam de visita'],[4360,'Pule e puxe a corda do sino'],[5700,'Suba no barco e deixe a água levar']],told={};
+let sN=0,nag=0;function say(t,ms=5000){const n=++sN;$('say').textContent=t;$('say').classList.remove('gone');setTimeout(()=>n==sN&&$('say').classList.add('gone'),ms)}
+const TIPS=[[1380,'Empurre a caixa para alcançar o alto'],[2400,'Pule no cipó. Pule de novo para soltar'],[3040,'Cogumelos gostam de visita'],[4360,'Pule para agarrar a corda e tocar o sino'],[5700,'Suba no barco e deixe a água levar']],told={};
 function regions(){if(!started)return;for(const [x,t] of TIPS)if(!told[x]&&P.x>x&&P.x<x+260){told[x]=1;say(t,6000)}}
 function save(){try{localStorage.setItem('bruma',JSON.stringify(state()))}catch(e){}}
 const state=()=>({x:Math.round(safe.x),f:FLIES.filter(f=>f.on).map(f=>f.i),b:Math.round(box.x),w:awake>0});
@@ -338,7 +340,7 @@ const wake=()=>ac&&ac.state!='running'&&ac.resume().catch(()=>{});
 $('go').onclick=()=>{if(started)return;started=true;try{audio();wake()}catch(e){}$('intro').classList.add('gone');$('top').classList.remove('gone');cv.focus({preventScroll:true});const c=matchMedia('(pointer:coarse)').matches;$('h1').textContent=c?'Arraste deste lado para andar':'Setas para andar';$('h2').textContent=c?'Toque deste lado para pular':'Espaço para pular';setTimeout(()=>$('hint').classList.remove('gone'),900);setTimeout(()=>$('hint').classList.add('gone'),9000)};
 $('again').onclick=()=>{$('end').classList.add('gone');reset();save();cv.focus({preventScroll:true})};
 $('snd').onclick=()=>{on=!on;$('snd').setAttribute('aria-pressed',on);wake();if(ac)out.gain.setTargetAtTime(on?1:0,ac.currentTime,.3)};
-if(!document.documentElement.requestFullscreen)$('full').remove();else $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.then(()=>document.fullscreenElement&&screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>say('A tela cheia não está disponível aqui'))};
+if(!document.documentElement.requestFullscreen||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches)$('full').remove();else $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.then(()=>document.fullscreenElement&&screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>say('A tela cheia não está disponível aqui'))};
 let mv=null;
 cv.addEventListener('pointerdown',e=>{if(!started)return;wake();try{cv.setPointerCapture(e.pointerId)}catch(_){}if(e.clientX<W/2&&!mv)mv={id:e.pointerId,x:e.clientX};else jump()});
 cv.addEventListener('pointermove',e=>{if(!mv||mv.id!=e.pointerId)return;const d=e.clientX-mv.x;steer=Math.abs(d)<9?0:clamp(d/34,-1,1);if(Math.abs(d)>52)mv.x=e.clientX-Math.sign(d)*52});
@@ -352,6 +354,17 @@ const hot=window.claude?.hot;hot?.snapshot(state);
 function boot(d={}){let s=d;if(d.x==null){s={};try{s=JSON.parse(localStorage.getItem('bruma'))||{}}catch(e){}}size();reset(s);Z=Math.min(H/430,W/330);if(s.x>300)$('go').textContent='Continuar';for(let i=0;i<60;i++)step(.03);requestAnimationFrame(t=>{last=t;loop(t)})}
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
-</script><button id="instalar" hidden style="position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:9;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:#fffdf2;color:#173f3a;font:700 16px system-ui,sans-serif;cursor:pointer">Instalar no celular</button>
-<script>{const b=document.getElementById('instalar');let e;addEventListener('beforeinstallprompt',v=>{v.preventDefault();e=v;b.hidden=document.getElementById('intro').classList.contains('gone')});b.onclick=async()=>{b.hidden=true;if(e){e.prompt();e=null}};document.getElementById('go').addEventListener('click',()=>b.hidden=true);addEventListener('appinstalled',()=>b.hidden=true)}
+</script><style>#instalar,#ajuda button,#ajuda a{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#fffdf2;color:#173f3a;font:700 16px system-ui,sans-serif;cursor:pointer}#instalar{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:9}#ajuda{position:fixed;inset:0;z-index:10;background:#0d2a26fa;color:#fffdf2;display:grid;place-items:center;padding:20px;overflow:auto;font:500 17px/1.5 system-ui,sans-serif;user-select:text}#ajuda[hidden],#instalar[hidden],#ajuda [hidden]{display:none}#ajuda div{max-width:25em}#ajuda h2{margin:0 0 8px;font-size:23px;line-height:1.2}#ajuda ol{margin:0 0 18px;padding-left:1.3em}#ajuda a{display:inline-grid;place-items:center;text-decoration:none;background:#ffd35c;margin:0 8px 10px 0}</style>
+<button id="instalar">Instalar no celular</button>
+<div id="ajuda" role="dialog" aria-modal="true" aria-labelledby="ajt" hidden><div><h2 id="ajt"></h2><ol id="ajl"></ol><a id="ajc" hidden>Abrir no Chrome</a><button id="ajx">Fechar</button></div></div>
+<script>{const $=i=>document.getElementById(i),b=$('instalar'),U=location.host+location.pathname;let e,app=/[?&]app/.test(location.search);
+const janela=matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches,and=/Android/.test(navigator.userAgent);
+if(app&&janela)b.hidden=true;
+addEventListener('beforeinstallprompt',v=>{v.preventDefault();e=v});
+const passos=(t,l)=>{$('ajt').textContent=t;$('ajl').replaceChildren(...l.map(x=>{const i=document.createElement('li');i.textContent=x;return i}));$('ajc').hidden=!and;$('ajc').href='intent://'+U+'#Intent;scheme=https;package=com.android.chrome;end';$('ajuda').hidden=false;$('ajx').focus()};
+b.onclick=async()=>{if(e){const p=e;e=null;p.prompt();return}
+ if(janela)passos('Você está dentro do app antigo',['Saia do jogo e, na tela inicial do celular, segure o ícone antigo e toque em Desinstalar.','Volte aqui pelo Chrome e toque de novo em Instalar no celular.']);
+ else passos('Instalar pelo Chrome',['Se já estiver no Chrome, toque nos três pontinhos, no canto de cima. Se não estiver, use o botão abaixo.','Escolha Adicionar à tela inicial ou Instalar app.','Confirme em Instalar.'])};
+$('ajx').onclick=()=>$('ajuda').hidden=true;addEventListener('keydown',v=>{if(v.key=='Escape')$('ajuda').hidden=true});
+$('go').addEventListener('click',()=>b.hidden=true);addEventListener('appinstalled',()=>b.hidden=true)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
