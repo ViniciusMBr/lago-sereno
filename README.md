@@ -1,5 +1,7 @@
-# Lago sereno
+# Bruma
 
-Um jogo calmo para respirar e relaxar: flores de lótus, lanternas, chuva e uma lua que guia a respiração.
+Um passeio sereno por uma floresta cheia de luz. Empurre, pule, balance no cipó e junte vaga-lumes até a árvore das luzes.
 
 Jogar: https://viniciusmbr.github.io/lago-sereno/
+
+O primeiro jogo, Lago sereno, continua em https://viniciusmbr.github.io/lago-sereno/lago.html

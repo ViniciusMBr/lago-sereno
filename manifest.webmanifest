@@ -1,28 +1,28 @@
 {
- "name": "Lago sereno",
- "short_name": "Lago sereno",
- "description": "Um jogo calmo para respirar e relaxar",
+ "name": "Bruma",
+ "short_name": "Bruma",
+ "description": "Um passeio sereno por uma floresta cheia de luz",
  "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",
- "display": "standalone",
- "background_color": "#0d4450",
- "theme_color": "#0d4450",
+ "display": "fullscreen",
+ "background_color": "#86cfd0",
+ "theme_color": "#2a6a5a",
  "icons": [
   {
-   "src": "icone-192.png",
+   "src": "bruma-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icone-512.png",
+   "src": "bruma-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icone-512.png",
+   "src": "bruma-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
